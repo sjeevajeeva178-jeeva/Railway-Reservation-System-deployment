@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Register Account | Indian Railways Reservation{% endblock %}
+
+{% block content %}
+<div class="auth-page-wrap">
+  <div class="auth-card">
+    
+    <div class="auth-header">
+      <div class="brand-emblem" style="margin: 0 auto 1rem; width: 54px; height: 54px; font-size: 1.35rem;">RR</div>
+      <h2>Create Account</h2>
+      <p>Register for seamless railway bookings and PNR tracking.</p>
+    </div>
+
+    <!-- Registration Form -->
+    <form action="{{ url_for('register') }}" method="post">
+      <div class="form-fields-stack">
+        
+        <div class="input-group">
+          <label class="input-label" for="regFullName">Full Name *</label>
+          <input type="text" class="input-control" id="regFullName" name="full_name" placeholder="e.g. Suresh Kumar" required autofocus>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="regUsername">Username *</label>
+          <input type="text" class="input-control" id="regUsername" name="username" placeholder="choose_username" required>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="regEmail">Email Address *</label>
+          <input type="email" class="input-control" id="regEmail" name="email" placeholder="name@domain.com" required>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="regPassword">Password (Min 6 Characters) *</label>
+          <input type="password" class="input-control" id="regPassword" name="password" minlength="6" placeholder="••••••••" required>
+        </div>
+
+        <div style="margin-top: 0.5rem;">
+          <button type="submit" class="btn btn-primary btn-full" style="height: 48px;">
+            Create Account ➔
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <div style="text-align: center; margin-top: 1.5rem; font-size: 0.88rem; color: var(--text-muted);">
+      Already have an account? 
+      <a href="{{ url_for('login') }}" style="color: var(--ir-blue-royal); font-weight: 700;">
+        Sign in here
+      </a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

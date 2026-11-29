@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Sign In | Indian Railways Reservation{% endblock %}
+
+{% block content %}
+<div class="auth-page-wrap">
+  <div class="auth-card">
+    
+    <div class="auth-header">
+      <div class="brand-emblem" style="margin: 0 auto 1rem; width: 54px; height: 54px; font-size: 1.35rem;">RR</div>
+      <h2>Welcome Back</h2>
+      <p>Sign in to your Indian Railways reservation account.</p>
+    </div>
+
+    <!-- Quick 1-Click Demo Logins for Interviewers -->
+    <div class="demo-login-box">
+      <p>⚡ Quick 1-Click Demo Access:</p>
+      <div class="demo-btn-group">
+        <a href="{{ url_for('demo_login', role='passenger') }}" class="btn-demo-quick">
+          Passenger Demo
+        </a>
+        <a href="{{ url_for('demo_login', role='admin') }}" class="btn-demo-quick">
+          Admin Demo
+        </a>
+      </div>
+    </div>
+
+    <!-- Standard Login Form -->
+    <form action="{{ url_for('login') }}" method="post">
+      <div class="form-fields-stack">
+        <div class="input-group">
+          <label class="input-label" for="loginIdentifier">Username or Email</label>
+          <input type="text" class="input-control" id="loginIdentifier" name="identifier" placeholder="passenger or email" required autofocus>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="loginPassword">Password</label>
+          <input type="password" class="input-control" id="loginPassword" name="password" placeholder="••••••••" required>
+        </div>
+
+        <div style="margin-top: 0.5rem;">
+          <button type="submit" class="btn btn-primary btn-full" style="height: 48px;">
+            Sign In ➔
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <div style="text-align: center; margin-top: 1.5rem; font-size: 0.88rem; color: var(--text-muted);">
+      Don't have an account? 
+      <a href="{{ url_for('register') }}" style="color: var(--ir-blue-royal); font-weight: 700;">
+        Create new account
+      </a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

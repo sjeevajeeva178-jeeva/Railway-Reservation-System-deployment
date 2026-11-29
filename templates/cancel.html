@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Cancel Ticket | Indian Railways Cancellation Desk{% endblock %}
+
+{% block content %}
+<!-- Page Hero Banner -->
+<section class="page-hero-banner">
+  <div class="page-hero-inner">
+    <span class="page-hero-badge">Electronic Cancellation Desk</span>
+    <h1 class="page-hero-title">Ticket Cancellation</h1>
+    <p class="page-hero-desc">Releasing a confirmed seat triggers an automatic FIFO queue promotion for the first waitlisted passenger.</p>
+  </div>
+</section>
+
+<div class="page-content-wrapper">
+  <div style="max-width: 620px; margin: 0 auto;">
+    
+    <div class="form-panel-card" style="box-shadow: var(--shadow-lg);">
+      
+      {% if preview %}
+        <!-- Step 2: Confirm Cancellation Preview -->
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+          <div style="width: 56px; height: 56px; background: var(--color-can-bg); color: var(--color-can); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin: 0 auto 0.75rem;">
+            ⚠️
+          </div>
+          <h2 style="font-family: var(--font-heading); font-size: 1.6rem; color: var(--ir-blue-deep); margin-bottom: 0.35rem;">
+            Review Cancellation
+          </h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem;">
+            Please verify the ticket details before confirming cancellation.
+          </p>
+        </div>
+
+        <!-- Ticket Snapshot Box -->
+        <div style="background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+            <span style="font-family: var(--font-mono); font-size: 1.1rem; font-weight: 800; color: var(--ir-blue-royal);">
+              {{ preview.pnr }}
+            </span>
+            <span class="status-pill-badge status-{{ preview.status|lower }}">
+              {{ preview.status }}{% if preview.status == 'WL' %} {{ preview.waitlist_position }}{% endif %}
+            </span>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; font-size: 0.88rem;">
+            <div>
+              <span style="color: var(--text-muted); font-size: 0.75rem; display: block;">Passenger</span>
+              <strong>{{ preview.passenger_name }}</strong> ({{ preview.age }} / {{ preview.gender }})
+            </div>
+            <div>
+              <span style="color: var(--text-muted); font-size: 0.75rem; display: block;">Seat / Status</span>
+              {% if preview.seat_no %}
+                <strong>Coach S1 / Seat {{ preview.seat_no }}</strong>
+              {% elif preview.status == 'WL' %}
+                <strong>Waitlist {{ preview.waitlist_position }}</strong>
+              {% else %}
+                <span>—</span>
+              {% endif %}
+            </div>
+            <div>
+              <span style="color: var(--text-muted); font-size: 0.75rem; display: block;">Train</span>
+              <strong>{{ preview.train_no }} • {{ preview.train_name }}</strong>
+            </div>
+            <div>
+              <span style="color: var(--text-muted); font-size: 0.75rem; display: block;">Date</span>
+              <strong>{{ preview.journey_date }}</strong>
+            </div>
+          </div>
+        </div>
+
+        {% if preview.status == 'CNF' %}
+          <div style="background: var(--color-wl-bg); border: 1px solid var(--color-wl-border); border-radius: var(--radius-md); padding: 1rem; color: #92400e; font-size: 0.85rem; margin-bottom: 1.5rem;">
+            <strong>Automated FIFO Waitlist Promotion:</strong> Cancelling this confirmed ticket will free up Seat <strong>{{ preview.seat_no }}</strong>. The first passenger in the waitlist queue will be immediately promoted to confirmed status.
+          </div>
+        {% endif %}
+
+        <form action="{{ url_for('cancel') }}" method="post" onsubmit="return confirm('Are you sure you want to cancel this ticket? This action cannot be undone.');">
+          <input type="hidden" name="pnr" value="{{ preview.pnr }}">
+          <div style="display: flex; gap: 1rem;">
+            <a href="{{ url_for('ticket', pnr=preview.pnr) }}" class="btn btn-secondary" style="flex: 1;">
+              Back to Ticket
+            </a>
+            <button type="submit" class="btn btn-danger" style="flex: 1.5; height: 48px;">
+              Confirm Cancellation ➔
+            </button>
+          </div>
+        </form>
+
+      {% else %}
+        <!-- Step 1: PNR Lookup Form -->
+        <div style="text-align: center; margin-bottom: 2rem;">
+          <div style="width: 56px; height: 56px; background: var(--color-can-bg); color: var(--color-can); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin: 0 auto 1rem;">
+            ✕
+          </div>
+          <h2 style="font-family: var(--font-heading); font-size: 1.6rem; color: var(--ir-blue-deep); margin-bottom: 0.4rem;">
+            Cancel Your Ticket
+          </h2>
+          <p style="color: var(--text-muted); font-size: 0.92rem;">
+            Enter your PNR to review booking details and process cancellation.
+          </p>
+        </div>
+
+        <form action="{{ url_for('cancel') }}" method="get">
+          <div class="input-group" style="margin-bottom: 1.5rem;">
+            <label class="input-label" for="cancelPnr">PNR Number</label>
+            <input type="text" class="input-control" id="cancelPnr" name="pnr" placeholder="Enter 10-character PNR" maxlength="10" required autofocus style="font-family: var(--font-mono); font-size: 1.15rem; letter-spacing: 0.1em; text-transform: uppercase;">
+          </div>
+
+          <button type="submit" class="btn btn-danger btn-full" style="height: 50px; font-size: 1.05rem;">
+            Retrieve Ticket For Cancellation ➔
+          </button>
+        </form>
+      {% endif %}
+
+      <div class="algorithm-note-box" style="margin-top: 1.75rem;">
+        <h4>
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+          FIFO Queue Promotion Policy
+        </h4>
+        <p>
+          In traditional ticketing, waitlist management can be prone to delays. In this system, cancelling a confirmed ticket immediately calls <code>queue.dequeue()</code> in Python to promote the first waiting passenger to the released seat without manual intervention.
+        </p>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+{% endblock %}

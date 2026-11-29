@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}PNR Status Enquiry | Indian Railways{% endblock %}
+
+{% block content %}
+<!-- Page Hero Banner -->
+<section class="page-hero-banner">
+  <div class="page-hero-inner">
+    <span class="page-hero-badge">Passenger Name Record (PNR)</span>
+    <h1 class="page-hero-title">PNR Status Enquiry</h1>
+    <p class="page-hero-desc">Retrieve your real-time coach assignment, waitlist status, and travel timetable using your 10-character PNR.</p>
+  </div>
+</section>
+
+<div class="page-content-wrapper">
+  <div style="max-width: 580px; margin: 0 auto;">
+    
+    <div class="form-panel-card" style="box-shadow: var(--shadow-lg);">
+      <div style="text-align: center; margin-bottom: 2rem;">
+        <div style="width: 56px; height: 56px; background: var(--ir-blue-light); color: var(--ir-blue-royal); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin: 0 auto 1rem;">
+          🔍
+        </div>
+        <h2 style="font-family: var(--font-heading); font-size: 1.6rem; color: var(--ir-blue-deep); margin-bottom: 0.4rem;">
+          Check Ticket Status
+        </h2>
+        <p style="color: var(--text-muted); font-size: 0.92rem;">
+          Enter the 10-character PNR code from your booking slip.
+        </p>
+      </div>
+
+      <form action="{{ url_for('pnr_status') }}" method="post">
+        <div class="input-group" style="margin-bottom: 1.5rem;">
+          <label class="input-label" for="pnrInput">Enter PNR Number</label>
+          <input type="text" class="input-control" id="pnrInput" name="pnr" placeholder="e.g. RR4A7B9C1D" maxlength="10" required autofocus style="font-family: var(--font-mono); font-size: 1.15rem; letter-spacing: 0.1em; text-transform: uppercase;">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full" style="height: 50px; font-size: 1.05rem;">
+          Get Status ➔
+        </button>
+      </form>
+
+      <!-- Clickable Demo PNR Chips -->
+      {% if sample_pnrs %}
+        <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px dashed var(--border-color);">
+          <span style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 0.75rem;">
+            Click to test with recent demo PNRs:
+          </span>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            {% for sp in sample_pnrs %}
+              <a href="{{ url_for('ticket', pnr=sp.pnr) }}" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.75rem; background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 0.8rem; font-weight: 600; color: var(--ir-blue-royal); transition: all 0.2s;" onmouseover="this.style.background='var(--ir-blue-light)'" onmouseout="this.style.background='var(--bg-subtle)'">
+                <span>{{ sp.pnr }}</span>
+                <span class="status-pill-badge status-{{ sp.status|lower }}" style="padding: 0.1rem 0.4rem; font-size: 0.65rem;">
+                  {{ sp.status }}
+                </span>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- Data Structure Note -->
+      <div class="algorithm-note-box" style="margin-top: 1.5rem;">
+        <h4>
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+          Hash Map / Dictionary Concept
+        </h4>
+        <p>
+          Each PNR serves as a unique primary key in the SQLite database and application hash map, delivering instantaneous <strong>O(1)</strong> lookup without requiring linear searches across all records.
+        </p>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+{% endblock %}

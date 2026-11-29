@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Charts / Seat Availability | Indian Railways{% endblock %}
+
+{% block content %}
+<!-- Page Hero Banner -->
+<section class="page-hero-banner">
+  <div class="page-hero-inner">
+    <span class="page-hero-badge">Coach Layout & Vacancy Charts</span>
+    <h1 class="page-hero-title">Seat Availability & Coach Charts</h1>
+    <p class="page-hero-desc">Interactive 2D visualization of coach seat allocation and live First-In, First-Out (FIFO) waitlist queue.</p>
+  </div>
+</section>
+
+<div class="page-content-wrapper">
+  
+  <!-- Filter Toolbar -->
+  <div class="filter-toolbar-card">
+    <form action="{{ url_for('charts') }}" method="get">
+      <div style="display: grid; grid-template-columns: 2fr 1.5fr auto; gap: 1rem; align-items: flex-end;">
+        <div class="input-group">
+          <label class="input-label" for="chartTrainSelect">Select Train</label>
+          <select class="input-control" id="chartTrainSelect" name="train_id">
+            {% for t in trains %}
+              <option value="{{ t.id }}" {% if selected_train and selected_train.id == t.id %}selected{% endif %}>
+                {{ t.train_no }} • {{ t.name }} ({{ t.source }} ➔ {{ t.destination }})
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="chartDateInput">Journey Date</label>
+          <input type="date" class="input-control" id="chartDateInput" name="journey_date" min="{{ today }}" value="{{ journey_date }}">
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="height: 48px;">
+          Inspect Charts
+        </button>
+      </div>
+    </form>
+  </div>
+
+  {% if selected_train %}
+    <!-- Train Overview Banner -->
+    <div style="background: var(--bg-surface); border-radius: var(--radius-lg); border: 1px solid var(--border-color); padding: 1.5rem; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <span class="train-number-badge" style="margin-right: 0.5rem;">{{ selected_train.train_no }}</span>
+        <strong style="font-family: var(--font-heading); font-size: 1.35rem; color: var(--ir-blue-deep);">
+          {{ selected_train.name }}
+        </strong>
+        <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 0.25rem;">
+          Route: {{ selected_train.source }} ➔ {{ selected_train.destination }} • Date: <strong>{{ journey_date }}</strong>
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 1rem; align-items: center;">
+        <div style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem;">
+          <div style="width: 14px; height: 14px; border-radius: 4px; background: var(--color-cnf);"></div>
+          <span>Available Seat</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem;">
+          <div style="width: 14px; height: 14px; border-radius: 4px; background: #94a3b8;"></div>
+          <span>Occupied (Booked)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Coach S1 Seat Grid Visualizer -->
+    <section class="coach-visualizer-card">
+      <div class="coach-visualizer-header">
+        <div>
+          <h3 style="font-family: var(--font-heading); font-size: 1.4rem; color: var(--ir-blue-deep);">
+            Coach S1 Layout (Array / List Concept)
+          </h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">
+            Each coach slot represents an index in the Python list <code>seats = [False] * total_seats</code>.
+          </p>
+        </div>
+        <span class="disclaimer-badge">TOTAL CAPACITY: {{ selected_train.total_seats }} SEATS</span>
+      </div>
+
+      <div class="coach-matrix-wrap">
+        {% for s in seats_data %}
+          <div class="seat-cell {% if s.is_occupied %}occupied{% else %}free{% endif %}">
+            <div class="seat-number-lg">{{ s.seat_no }}</div>
+            <div class="seat-berth-label">{{ s.berth_type }}</div>
+            
+            {% if s.is_occupied %}
+              <div style="margin-top: 0.5rem; width: 100%;">
+                <span class="status-pill-badge status-cnf" style="font-size: 0.65rem; padding: 0.1rem 0.4rem;">CNF</span>
+                <div class="seat-occupant-name" title="{{ s.passenger.passenger_name }}">
+                  {{ s.passenger.passenger_name }}
+                </div>
+                <div style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted);">
+                  {{ s.passenger.pnr }}
+                </div>
+              </div>
+            {% else %}
+              <div style="margin-top: 0.5rem;">
+                <span style="font-size: 0.72rem; font-weight: 700; color: var(--color-cnf); display: block; margin-bottom: 0.35rem;">
+                  AVAILABLE
+                </span>
+                <a href="{{ url_for('book', train_id=selected_train.id, journey_date=journey_date) }}" class="btn btn-primary" style="font-size: 0.72rem; padding: 0.25rem 0.65rem; border-radius: var(--radius-sm);">
+                  Book ➔
+                </a>
+              </div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- FIFO Waitlist Queue Visualizer -->
+    <section class="coach-visualizer-card">
+      <div class="coach-visualizer-header">
+        <div>
+          <h3 style="font-family: var(--font-heading); font-size: 1.4rem; color: var(--ir-blue-deep);">
+            Waitlist Queue (FIFO Data Structure)
+          </h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">
+            Passengers in queue awaiting automatic promotion upon ticket cancellation.
+          </p>
+        </div>
+        <span class="ds-badge queue">QUEUE: {{ waitlist_data|length }} PASSENGERS</span>
+      </div>
+
+      {% if waitlist_data %}
+        <div class="queue-visualizer-wrap">
+          <div class="queue-items-flow">
+            {% for w in waitlist_data %}
+              <div class="queue-node-box {% if loop.first %}first-in-line{% endif %}">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span class="queue-pos-badge">WL {{ w.waitlist_position }}</span>
+                  {% if loop.first %}
+                    <span style="font-size: 0.65rem; font-weight: 800; color: var(--color-cnf); background: #dcfce7; padding: 0.1rem 0.35rem; border-radius: 4px;">NEXT IN LINE</span>
+                  {% endif %}
+                </div>
+                <strong style="font-size: 0.95rem; color: var(--ir-blue-deep); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                  {{ w.passenger_name }}
+                </strong>
+                <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">
+                  PNR: {{ w.pnr }}
+                </span>
+              </div>
+
+              {% if not loop.last %}
+                <span class="queue-flow-arrow">➔</span>
+              {% endif %}
+            {% endfor %}
+          </div>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.75rem;">
+            ← <strong>Head of Queue (First to Dequeue & Promote)</strong> | Tail of Queue (Latest to Join) →
+          </p>
+        </div>
+      {% else %}
+        <div style="background: var(--bg-subtle); border-radius: var(--radius-md); padding: 2rem; text-align: center; color: var(--text-muted);">
+          <div style="font-size: 2rem; margin-bottom: 0.5rem;">🎉</div>
+          <strong>No Passengers on the Waitlist</strong>
+          <p style="font-size: 0.85rem; margin-top: 0.25rem;">
+            All bookings on this train are either confirmed or seats remain vacant.
+          </p>
+        </div>
+      {% endif %}
+    </section>
+
+  {% endif %}
+
+</div>
+{% endblock %}

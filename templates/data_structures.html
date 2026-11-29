@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+{% block title %}Data Structures & Algorithms | Indian Railways Project{% endblock %}
+
+{% block content %}
+<!-- Page Hero Banner -->
+<section class="page-hero-banner">
+  <div class="page-hero-inner">
+    <span class="page-hero-badge">Computer Science Foundations</span>
+    <h1 class="page-hero-title">Data Structures in Action</h1>
+    <p class="page-hero-desc">How classic data structures solve core railway reservation problems: seat allocation, waitlist fairness, and route discovery.</p>
+  </div>
+</section>
+
+<div class="page-content-wrapper">
+
+  <!-- Interactive BFS Route Finder Tool -->
+  <section class="form-panel-card" style="margin-bottom: 3rem; border: 2px solid var(--ir-blue-royal);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <span class="section-badge" style="background: #dcfce7; color: #15803d;">LIVE ALGORITHM DEMO</span>
+        <h3 style="font-family: var(--font-heading); font-size: 1.5rem; color: var(--ir-blue-deep); margin-top: 0.25rem;">
+          Graph Traversal: Breadth-First Search (BFS)
+        </h3>
+        <p style="font-size: 0.9rem; color: var(--text-muted);">
+          Select two railway stations to compute the shortest path with the fewest connecting hops.
+        </p>
+      </div>
+      <span class="ds-complexity" style="font-size: 0.9rem; padding: 0.35rem 0.75rem;">TIME: O(V + E) • SPACE: O(V)</span>
+    </div>
+
+    <form id="route-form">
+      <div style="display: grid; grid-template-columns: 2fr auto 2fr auto; gap: 1rem; align-items: flex-end;">
+        <div class="input-group">
+          <label class="input-label" for="route-source">Origin Station (Start Vertex)</label>
+          <select id="route-source" class="input-control">
+            {% for s in stations %}
+              <option value="{{ s.city }}" {% if s.city == 'Chennai' %}selected{% endif %}>{{ s.name }} ({{ s.code }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <span style="font-size: 1.5rem; color: var(--ir-blue-royal); font-weight: 800; padding-bottom: 8px;">➔</span>
+
+        <div class="input-group">
+          <label class="input-label" for="route-destination">Destination Station (Goal Vertex)</label>
+          <select id="route-destination" class="input-control">
+            {% for s in stations %}
+              <option value="{{ s.city }}" {% if s.city == 'Madurai' %}selected{% endif %}>{{ s.name }} ({{ s.code }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="height: 48px; white-space: nowrap;">
+          Run BFS Algorithm
+        </button>
+      </div>
+    </form>
+
+    <div style="margin-top: 1.5rem; padding: 1.25rem; background: var(--bg-subtle); border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+      <div id="route-result" style="font-size: 0.95rem; margin-bottom: 0.75rem;">
+        <strong>Initial Sample Route:</strong>
+      </div>
+      <div id="route-path-visual" style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+        {% if sample_path %}
+          {% for st in sample_path %}
+            <div style="background: var(--bg-surface); border: 1.5px solid var(--ir-blue-royal); border-radius: var(--radius-sm); padding: 0.4rem 0.85rem; display: flex; align-items: center; gap: 0.4rem; font-weight: 700; color: var(--ir-blue-deep); box-shadow: var(--shadow-xs);">
+              <span style="font-size: 0.7rem; background: var(--ir-blue-light); color: var(--ir-blue-royal); padding: 0.1rem 0.35rem; border-radius: 3px;">#{{ loop.index }}</span>
+              <span>{{ st }}</span>
+            </div>
+            {% if not loop.last %}
+              <span style="color: var(--ir-blue-royal); font-weight: 800; font-size: 1.1rem;">➔</span>
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Data Structure Deep Dives -->
+  <div class="section-header-center">
+    <span class="section-badge">Architecture & Code</span>
+    <h2 class="section-heading-title">Core Data Structure Implementations</h2>
+    <p class="section-subtext">Clean Python classes tailored for interview explanations and recruitment demonstrations.</p>
+  </div>
+
+  <div class="ds-cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+    
+    <!-- 1. Queue -->
+    <div class="ds-card-item">
+      <div>
+        <div class="ds-card-header">
+          <span class="ds-badge queue">1. QUEUE (FIFO)</span>
+          <span class="ds-complexity">O(1) Enqueue/Dequeue</span>
+        </div>
+        <h3>Waitlist Fair Scheduling</h3>
+        <p>
+          Implements First-In, First-Out semantics via <code>collections.deque</code>. When confirmed seats fill, bookings append to the queue. On ticket cancellation, the head is dequeued and awarded the freed seat.
+        </p>
+      </div>
+      <div class="ds-preview-box">
+<pre style="margin:0; font-size: 0.78rem;"><code>class Queue:
+    def enqueue(self, item):
+        self._items.append(item)
+    def dequeue(self):
+        return self._items.popleft()</code></pre>
+      </div>
+    </div>
+
+    <!-- 2. Hash Map -->
+    <div class="ds-card-item">
+      <div>
+        <div class="ds-card-header">
+          <span class="ds-badge hash">2. HASH MAP</span>
+          <span class="ds-complexity">O(1) Avg Lookup</span>
+        </div>
+        <h3>PNR & Station Lookup</h3>
+        <p>
+          Fast associative key-value mapping. 10-character unique PNRs map directly to passenger records and station codes (e.g. <code>MAS ➔ Chennai</code>), eliminating linear searches.
+        </p>
+      </div>
+      <div class="ds-preview-box">
+<pre style="margin:0; font-size: 0.78rem;"><code>pnr_lookup = {
+    "RR1A2B3C4D": { "passenger": "Suresh", "seat": 1 }
+}
+status = pnr_lookup.get(query_pnr)</code></pre>
+      </div>
+    </div>
+
+    <!-- 3. Graph + BFS -->
+    <div class="ds-card-item">
+      <div>
+        <div class="ds-card-header">
+          <span class="ds-badge graph">3. GRAPH + BFS</span>
+          <span class="ds-complexity">O(V + E) Traversal</span>
+        </div>
+        <h3>Station Route Traversal</h3>
+        <p>
+          Adjacency-list graph model. Stations are vertices and direct lines are edges. Breadth-First Search traverses layer-by-layer to guarantee the shortest route with minimal stops.
+        </p>
+      </div>
+      <div class="ds-preview-box">
+<pre style="margin:0; font-size: 0.78rem;"><code>queue = deque([(start, [start])])
+while queue:
+    node, path = queue.popleft()
+    if node == goal: return path</code></pre>
+      </div>
+    </div>
+
+    <!-- 4. Array / List -->
+    <div class="ds-card-item">
+      <div>
+        <div class="ds-card-header">
+          <span class="ds-badge array">4. ARRAY / LIST</span>
+          <span class="ds-complexity">O(B) Linear Scan</span>
+        </div>
+        <h3>Coach Berth Allocation</h3>
+        <p>
+          Direct index mapping where index <code>i</code> represents seat <code>i + 1</code>. Occupied seats are flagged <code>True</code>. The allocator scans for the first <code>False</code> slot to award the berth.
+        </p>
+      </div>
+      <div class="ds-preview-box">
+<pre style="margin:0; font-size: 0.78rem;"><code>seats = [False] * total_seats
+free_seat = next((i + 1 for i, occ in 
+    enumerate(seats) if not occ), None)</code></pre>
+      </div>
+    </div>
+
+    <!-- 5. Stack -->
+    <div class="ds-card-item">
+      <div>
+        <div class="ds-card-header">
+          <span class="ds-badge stack">5. STACK (LIFO)</span>
+          <span class="ds-complexity">O(1) Push/Pop</span>
+        </div>
+        <h3>Action History Audit</h3>
+        <p>
+          Last-In, First-Out container tracking recent operations. Push operations record bookings and cancellations; reading the stack yields the newest activity first.
+        </p>
+      </div>
+      <div class="ds-preview-box">
+<pre style="margin:0; font-size: 0.78rem;"><code>class Stack:
+    def push(self, item):
+        self._items.append(item)
+    def items(self):
+        return list(reversed(self._items))</code></pre>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Recruitment Interview Summary Table -->
+  <section class="dashboard-table-card" style="margin-top: 3.5rem;">
+    <div class="dashboard-table-header">
+      <div>
+        <h3 style="font-family: var(--font-heading); font-size: 1.4rem; color: var(--ir-blue-deep);">
+          Recruitment Interview Complexity Cheat Sheet
+        </h3>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">
+          Quick reference for explaining algorithmic trade-offs during technical interviews.
+        </p>
+      </div>
+    </div>
+
+    <table class="custom-table">
+      <thead>
+        <tr>
+          <th>Operation</th>
+          <th>Data Structure</th>
+          <th>Time Complexity</th>
+          <th>Space Complexity</th>
+          <th>Reasoning</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Waitlist Promotion</strong></td>
+          <td>FIFO Queue (deque)</td>
+          <td><span class="ds-complexity">O(1)</span></td>
+          <td>O(W) (waitlist size)</td>
+          <td>Constant time insertion at tail and removal from head</td>
+        </tr>
+        <tr>
+          <td><strong>PNR Status Query</strong></td>
+          <td>Hash Map / Dict</td>
+          <td><span class="ds-complexity">O(1)</span> average</td>
+          <td>O(N) (total bookings)</td>
+          <td>Key hash collision avoidance with unique 10-char keys</td>
+        </tr>
+        <tr>
+          <td><strong>Route Discovery</strong></td>
+          <td>Graph + BFS</td>
+          <td><span class="ds-complexity">O(V + E)</span></td>
+          <td>O(V) (visited set & queue)</td>
+          <td>Explores nearest station neighbors before deeper levels</td>
+        </tr>
+        <tr>
+          <td><strong>Coach Seat Search</strong></td>
+          <td>Boolean Array / List</td>
+          <td><span class="ds-complexity">O(B)</span> (berths count)</td>
+          <td>O(B)</td>
+          <td>Scans fixed coach capacity to find lowest available index</td>
+        </tr>
+        <tr>
+          <td><strong>Action Log Display</strong></td>
+          <td>LIFO Stack</td>
+          <td><span class="ds-complexity">O(1)</span> push/pop</td>
+          <td>O(K) (max history limit)</td>
+          <td>Newest operations immediately accessible at top of stack</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+</div>
+{% endblock %}

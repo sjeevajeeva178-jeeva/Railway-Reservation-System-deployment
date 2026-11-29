@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Indian Railways Reservation Project{% endblock %}
+
+{% block content %}
+<!-- Page Hero Banner -->
+<section class="page-hero-banner">
+  <div class="page-hero-inner" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+    <div>
+      <span class="page-hero-badge">Project Control Center</span>
+      <h1 class="page-hero-title">System Dashboard</h1>
+      <p class="page-hero-desc">Live statistics and persisted booking records from the local SQLite database.</p>
+    </div>
+
+    <!-- Quick Action / Reset Demo -->
+    <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+      <a href="{{ url_for('book') }}" class="btn btn-primary" style="background: var(--ir-gold); color: var(--ir-blue-deep); font-weight: 700;">
+        + New Booking
+      </a>
+      <form action="{{ url_for('reset_demo') }}" method="post" onsubmit="return confirm('Reset all demo bookings? Train timetables will remain intact.');">
+        <button type="submit" class="btn btn-secondary" style="background: rgba(255,255,255,0.15); color: #fff; border-color: rgba(255,255,255,0.3);">
+          ↺ Reset Demo Data
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<div class="page-content-wrapper">
+
+  <!-- Metrics Row Grid -->
+  <div class="metrics-row-grid">
+    <div class="metric-card">
+      <div class="metric-icon-wrap blue">🚆</div>
+      <div class="metric-data">
+        <h4>Total Trains</h4>
+        <strong>{{ stats.trains }}</strong>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-icon-wrap blue">📋</div>
+      <div class="metric-data">
+        <h4>All Bookings</h4>
+        <strong>{{ stats.bookings }}</strong>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-icon-wrap green">✓</div>
+      <div class="metric-data">
+        <h4>Confirmed</h4>
+        <strong style="color: var(--color-cnf);">{{ stats.confirmed }}</strong>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-icon-wrap gold">⏳</div>
+      <div class="metric-data">
+        <h4>Waitlist</h4>
+        <strong style="color: var(--color-wl);">{{ stats.waitlist }}</strong>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-icon-wrap red">✕</div>
+      <div class="metric-data">
+        <h4>Cancelled</h4>
+        <strong style="color: var(--color-can);">{{ stats.cancelled }}</strong>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-icon-wrap gold">₹</div>
+      <div class="metric-data">
+        <h4>Demo Revenue</h4>
+        <strong style="color: var(--ir-gold-dark);">₹{{ stats.revenue }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Bookings Table Card -->
+  <section class="dashboard-table-card">
+    <div class="dashboard-table-header">
+      <div>
+        <h3 style="font-family: var(--font-heading); font-size: 1.4rem; color: var(--ir-blue-deep);">
+          Recent Booking Records
+        </h3>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">
+          Latest reservations stored in persistent SQLite table <code>bookings</code>.
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 0.75rem; align-items: center;">
+        <input type="text" id="tableFilterInput" placeholder="Filter by PNR / Name..." class="input-control" style="height: 38px; width: 220px; font-size: 0.85rem;" onkeyup="filterTable()">
+        <a href="{{ url_for('charts') }}" class="btn btn-secondary" style="font-size: 0.85rem; padding: 0.45rem 0.85rem;">
+          Seat Charts
+        </a>
+      </div>
+    </div>
+
+    <div style="overflow-x: auto;">
+      <table class="custom-table" id="bookingsTable">
+        <thead>
+          <tr>
+            <th>PNR</th>
+            <th>Passenger</th>
+            <th>Train Details</th>
+            <th>Date</th>
+            <th>Seat / WL</th>
+            <th>Status</th>
+            <th style="text-align: right;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in latest %}
+            <tr>
+              <td style="font-family: var(--font-mono); font-weight: 700; color: var(--ir-blue-royal);">
+                {{ b.pnr }}
+              </td>
+              <td>
+                <strong>{{ b.passenger_name }}</strong>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">{{ b.age }} Yrs • {{ b.gender }}</div>
+              </td>
+              <td>
+                <span style="font-weight: 600;">{{ b.train_no }} • {{ b.train_name }}</span>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">{{ b.source }} ➔ {{ b.destination }}</div>
+              </td>
+              <td>{{ b.journey_date }}</td>
+              <td>
+                {% if b.status == 'CNF' %}
+                  <strong style="color: var(--color-cnf);">S1-{{ b.seat_no }}</strong>
+                {% elif b.status == 'WL' %}
+                  <strong style="color: var(--color-wl);">WL {{ b.waitlist_position }}</strong>
+                {% else %}
+                  <span style="color: var(--text-muted);">—</span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="status-pill-badge status-{{ b.status|lower }}">
+                  {{ b.status }}{% if b.status == 'WL' %} {{ b.waitlist_position }}{% endif %}
+                </span>
+              </td>
+              <td style="text-align: right;">
+                <a href="{{ url_for('ticket', pnr=b.pnr) }}" class="btn-route-action" style="padding: 0.25rem 0.65rem; font-size: 0.78rem;">
+                  View Slip ➔
+                </a>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                No reservations found in SQLite. <a href="{{ url_for('book') }}" style="color: var(--ir-blue-royal); font-weight: 600;">Create the first booking</a> to populate the dashboard.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Recent Action History (LIFO Stack) Feed -->
+  <section class="action-history-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
+      <h3 style="font-family: var(--font-heading); font-size: 1.3rem; color: var(--ir-blue-deep); display: flex; align-items: center; gap: 0.5rem;">
+        <span>Recent Action Feed</span>
+        <span class="ds-badge stack">STACK • LIFO</span>
+      </h3>
+      <span style="font-size: 0.78rem; color: var(--text-muted);">
+        Push on event • Pop newest • In-memory demonstration stack
+      </span>
+    </div>
+
+    {% if actions %}
+      <ul class="stack-feed-list">
+        {% for act in actions %}
+          <li class="stack-feed-item">
+            <span class="stack-badge">TOP {{ loop.index }}</span>
+            <span>{{ act }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p style="color: var(--text-muted); font-size: 0.9rem; padding: 1.5rem 0; text-align: center;">
+        No actions recorded yet. Book or cancel tickets to populate the in-memory Stack.
+      </p>
+    {% endif %}
+  </section>
+
+</div>
+
+<script>
+function filterTable() {
+  const input = document.getElementById("tableFilterInput").value.toUpperCase();
+  const rows = document.querySelectorAll("#bookingsTable tbody tr");
+  rows.forEach(row => {
+    const text = row.innerText.toUpperCase();
+    row.style.display = text.indexOf(input) > -1 ? "" : "none";
+  });
+}
+</script>
+{% endblock %}

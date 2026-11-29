@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Railway Reservation System | Indian Railways Demo{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%230a3d91'/><path d='M25 65 L75 65 M30 35 L70 35 M35 35 L30 65 M65 35 L70 65' stroke='%23f59e0b' stroke-width='6'/><circle cx='40' cy='72' r='4' fill='%23f59e0b'/><circle cx='60' cy='72' r='4' fill='%23f59e0b'/></svg>">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+  <!-- Header & Navigation -->
+  <header class="site-header">
+    <div class="nav-container">
+      <a href="{{ url_for('index') }}" class="nav-brand">
+        <div class="brand-emblem">RR</div>
+        <div class="brand-text">
+          <div class="brand-title">Railway<span>Reservation</span></div>
+          <span class="brand-sub">Indian Railways Experience</span>
+        </div>
+      </a>
+
+      <!-- Desktop & Mobile Menu -->
+      <nav class="nav-menu" id="navMenu">
+        <a href="{{ url_for('index') }}" class="nav-link {% if request.path == '/' %}active{% endif %}">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          Home
+        </a>
+        <a href="{{ url_for('trains') }}" class="nav-link {% if request.path == '/trains' %}active{% endif %}">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          Find Trains
+        </a>
+        <a href="{{ url_for('book') }}" class="nav-link {% if request.path == '/book' %}active{% endif %}">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
+          Book Ticket
+        </a>
+        <a href="{{ url_for('pnr_status') }}" class="nav-link {% if request.path == '/pnr' %}active{% endif %}">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          PNR Status
+        </a>
+        <a href="{{ url_for('charts') }}" class="nav-link {% if request.path == '/charts' %}active{% endif %}">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+          Charts / Vacancy
+        </a>
+        <a href="{{ url_for('cancel') }}" class="nav-link {% if request.path == '/cancel' %}active{% endif %}">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Cancel Ticket
+        </a>
+        <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.path == '/dashboard' %}active{% endif %}">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          Dashboard
+        </a>
+        <a href="{{ url_for('data_structures') }}" class="nav-link {% if request.path == '/data-structures' %}active{% endif %}">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+          Data Structures
+        </a>
+      </nav>
+
+      <!-- User Auth Section -->
+      <div class="nav-actions">
+        {% if current_user %}
+          <div class="user-badge">
+            <div class="user-avatar">{{ current_user.full_name[:1].upper() }}</div>
+            <span>{{ current_user.full_name.split(' ')[0] }}</span>
+          </div>
+          <a href="{{ url_for('logout') }}" class="btn-nav-logout" title="Sign Out">Sign Out</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn-nav-login">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+            Login / Register
+          </a>
+        {% endif %}
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Global Flash Notifications -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-messages-wrap">
+        {% for category, message in messages %}
+          <div class="flash-alert {{ category }}">
+            <span>{{ message }}</span>
+            <button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;font-weight:bold;font-size:1.1rem;color:inherit;">×</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Global Stations Datalist for Autocomplete -->
+  <datalist id="stations-list">
+    {% for st in stations %}
+      <option value="{{ st.city }}">{{ st.name }} ({{ st.code }})</option>
+    {% endfor %}
+  </datalist>
+
+  <!-- Main Body Content -->
+  <main class="page-wrapper">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-top-grid">
+        <div class="footer-brand">
+          <h3>Railway<span>Reservation</span></h3>
+          <p>An educational recruitment-ready Indian Railways reservation prototype built with Python, Flask, SQLite, and core algorithmic data structures.</p>
+          <div style="margin-top: 1rem;">
+            <span class="disclaimer-badge">RECRUITMENT & COLLEGE DEMO · SAMPLE DATA</span>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Passenger Desk</h4>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('trains') }}">Find Trains</a></li>
+            <li><a href="{{ url_for('book') }}">Book Ticket</a></li>
+            <li><a href="{{ url_for('pnr_status') }}">Check PNR Status</a></li>
+            <li><a href="{{ url_for('charts') }}">Charts / Seat Availability</a></li>
+            <li><a href="{{ url_for('cancel') }}">Ticket Cancellation</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Engineering</h4>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('data_structures') }}">Core Data Structures</a></li>
+            <li><a href="{{ url_for('dashboard') }}">Live Database Dashboard</a></li>
+            <li><a href="{{ url_for('demo_login', role='passenger') }}">Passenger Demo Login</a></li>
+            <li><a href="{{ url_for('demo_login', role='admin') }}">Admin Demo Login</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>24x7 Railway Helpline</h4>
+          <div class="footer-helpline">
+            <div class="helpline-item">
+              <span class="helpline-icon">📞</span>
+              <div class="helpline-text">
+                <span>All India Railway Helpline</span>
+                <strong>139</strong>
+              </div>
+            </div>
+            <div class="helpline-item">
+              <span class="helpline-icon">🛡️</span>
+              <div class="helpline-text">
+                <span>Security & Assistance</span>
+                <strong>182</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>
+          © 2026 Railway Reservation Project · Designed with Indian Railways & IRCTC aesthetic.
+        </div>
+        <div>
+          Technology: <strong>Python 3.14 · Flask · SQLite · FIFO Queue · Graph BFS · Stack</strong>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

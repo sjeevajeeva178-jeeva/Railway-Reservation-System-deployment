@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+{% block title %}Indian Railways | Railway Reservation System{% endblock %}
+{% block body_class %}is-home{% endblock %}
+
+{% block content %}
+<!-- ==========================================================================
+     HERO SECTION (SCENIC INDIAN RAILWAYS ROUTE & FLOATING BOOKING FORM)
+     ========================================================================== -->
+<section class="hero-railway">
+  <div class="hero-content">
+    
+    <!-- Hero Intro Copy -->
+    <div class="hero-intro">
+      <div class="hero-tagline">
+        <span>SAFETY</span> • <span>SECURITY</span> • <span>PUNCTUALITY</span>
+      </div>
+      <h1 class="hero-title">Indian Railways</h1>
+      <p class="hero-desc">
+        Plan your journey, discover trains, and book your tickets with a simple and intelligent railway reservation experience.
+      </p>
+
+      <!-- Three Prominent Hero Action Tabs -->
+      <div class="hero-tabs">
+        <a href="#booking-desk" class="hero-tab-btn active">
+          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
+          Book Ticket
+        </a>
+        <a href="{{ url_for('pnr_status') }}" class="hero-tab-btn">
+          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          PNR Status
+        </a>
+        <a href="{{ url_for('charts') }}" class="hero-tab-btn">
+          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+          Charts / Vacancy
+        </a>
+      </div>
+    </div>
+
+    <!-- Floating White Booking Form Panel -->
+    <div class="booking-panel-card" id="booking-desk">
+      <form action="{{ url_for('trains') }}" method="get" class="train-search-form">
+        
+        <div class="booking-panel-header">
+          <!-- Quota Selector -->
+          <div class="quota-radio-group">
+            <div class="quota-pill">
+              <input type="radio" name="quota" id="q_gen" value="General" checked>
+              <label for="q_gen">General</label>
+            </div>
+            <div class="quota-pill">
+              <input type="radio" name="quota" id="q_tat" value="Tatkal">
+              <label for="q_tat">Tatkal</label>
+            </div>
+            <div class="quota-pill">
+              <input type="radio" name="quota" id="q_lad" value="Ladies">
+              <label for="q_lad">Ladies</label>
+            </div>
+            <div class="quota-pill">
+              <input type="radio" name="quota" id="q_sen" value="Senior Citizen">
+              <label for="q_sen">Lower Berth / Sr. Citizen</label>
+            </div>
+          </div>
+
+          <div class="booking-panel-meta">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg>
+            Instant Online Reservation & Seat Status
+          </div>
+        </div>
+
+        <!-- Horizontal Inputs Grid -->
+        <div class="booking-form-grid">
+          
+          <!-- From Station -->
+          <div class="input-group">
+            <label class="input-label" for="sourceInput">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              From Station
+            </label>
+            <input type="text" class="input-control" id="sourceInput" name="source" list="stations-list" placeholder="e.g. Chennai (MAS)" value="Chennai" required autocomplete="off">
+          </div>
+
+          <!-- Swap Button -->
+          <button type="button" class="btn-swap-stations" id="swapStationsBtn" title="Swap Origin & Destination">
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+          </button>
+
+          <!-- To Station -->
+          <div class="input-group">
+            <label class="input-label" for="destInput">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              To Station
+            </label>
+            <input type="text" class="input-control" id="destInput" name="destination" list="stations-list" placeholder="e.g. Bengaluru (SBC)" value="Bengaluru" required autocomplete="off">
+          </div>
+
+          <!-- Journey Date -->
+          <div class="input-group">
+            <label class="input-label" for="dateInput">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              Journey Date
+            </label>
+            <input type="date" class="input-control" id="dateInput" name="journey_date" min="{{ today }}" value="{{ today }}" required>
+          </div>
+
+          <!-- Travel Class -->
+          <div class="input-group">
+            <label class="input-label" for="classInput">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+              Class
+            </label>
+            <select class="input-control" id="classInput" name="travel_class">
+              {% for tc in travel_classes %}
+                <option value="{{ tc.code }}">{{ tc.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Search Button -->
+          <button type="submit" class="btn-search-main">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            Search Trains
+          </button>
+
+        </div>
+      </form>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ==========================================================================
+     POPULAR ROUTES SECTION
+     ========================================================================== -->
+<section class="section-block page-content-wrapper">
+  <div class="section-header-center">
+    <span class="section-badge">Frequent Rail Corridors</span>
+    <h2 class="section-heading-title">Popular Railway Routes</h2>
+    <p class="section-subtext">Discover high-frequency express corridors with real-time seat availability and instant booking.</p>
+  </div>
+
+  <div class="popular-routes-grid">
+    {% for r in popular_routes %}
+      <article class="route-card">
+        <span class="route-card-tag">{{ r.tag }}</span>
+        
+        <div class="route-endpoints">
+          <div class="endpoint-node">
+            <h4>{{ r.source }}</h4>
+            <span class="endpoint-code">{{ r.source_code }}</span>
+          </div>
+          <div class="route-path-line">
+            <span class="route-distance-text">{{ r.distance }}</span>
+            <div class="route-line-bar"></div>
+            <span class="route-distance-text">{{ r.duration }}</span>
+          </div>
+          <div class="endpoint-node" style="text-align: right;">
+            <h4>{{ r.destination }}</h4>
+            <span class="endpoint-code">{{ r.destination_code }}</span>
+          </div>
+        </div>
+
+        <div class="route-details-row">
+          <div class="route-meta-stat">
+            <span>Fares from</span>
+            <strong>₹{{ r.starting_fare }}</strong>
+          </div>
+          <a href="{{ url_for('trains', source=r.source, destination=r.destination) }}" class="btn-route-action">
+            Check Trains ➔
+          </a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+
+<!-- ==========================================================================
+     WHY CHOOSE OUR SYSTEM?
+     ========================================================================== -->
+<section class="section-block" style="background-color: #f1f5f9;">
+  <div class="page-content-wrapper">
+    <div class="section-header-center">
+      <span class="section-badge">Service Excellence</span>
+      <h2 class="section-heading-title">Why Choose Our Reservation System?</h2>
+      <p class="section-subtext">Engineered for speed, algorithmic fairness, and reliable ticket reservation.</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-box">
+        <div class="feature-icon-wrapper">⚡</div>
+        <h3>Fast Train Search</h3>
+        <p>Instant route matching and timetable discovery across key South & Central Indian railway corridors.</p>
+      </div>
+
+      <div class="feature-box">
+        <div class="feature-icon-wrapper green">▦</div>
+        <h3>Efficient Seat Allocation</h3>
+        <p>Systematic berth assignment using array index mapping for coaches, guaranteeing no double booking.</p>
+      </div>
+
+      <div class="feature-box">
+        <div class="feature-icon-wrapper">🔍</div>
+        <h3>Instant PNR Lookup</h3>
+        <p>Direct O(1) hash map retrieval for quick passenger reservation status and coach assignment check.</p>
+      </div>
+
+      <div class="feature-box">
+        <div class="feature-icon-wrapper gold">⏳</div>
+        <h3>Fair Waitlist Management</h3>
+        <p>Strict FIFO Queue ensures passengers who arrive first receive priority promotion when seats open.</p>
+      </div>
+
+      <div class="feature-box">
+        <div class="feature-icon-wrapper">🔒</div>
+        <h3>Secure Booking Records</h3>
+        <p>ACID-compliant SQLite database transactions guarantee ticket persistence and integrity upon server restart.</p>
+      </div>
+
+      <div class="feature-box">
+        <div class="feature-icon-wrapper green">↺</div>
+        <h3>Easy Ticket Cancellation</h3>
+        <p>One-click cancellation with immediate seat release and automated waitlist passenger promotion.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ==========================================================================
+     HOW IT WORKS (THREE-STEP JOURNEY)
+     ========================================================================== -->
+<section class="section-block page-content-wrapper">
+  <div class="section-header-center">
+    <span class="section-badge">Simple 3-Step Process</span>
+    <h2 class="section-heading-title">How To Reserve Your Ticket</h2>
+    <p class="section-subtext">From station discovery to printable ticket confirmation in under a minute.</p>
+  </div>
+
+  <div class="how-it-works-wrap">
+    <div class="how-step">
+      <div class="step-counter">1</div>
+      <h3>Search For Trains</h3>
+      <p>Select your origin, destination, preferred class, and journey date to inspect live seat availability.</p>
+    </div>
+
+    <div class="how-step">
+      <div class="step-counter">2</div>
+      <h3>Enter Passenger Details</h3>
+      <p>Provide passenger credentials, age, gender, and berth preference. See real-time fare breakdown.</p>
+    </div>
+
+    <div class="how-step">
+      <div class="step-counter">3</div>
+      <h3>Get Confirmed PNR</h3>
+      <p>Receive your 10-character unique PNR, assigned coach & seat number, or automated waitlist position.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ==========================================================================
+     DATA STRUCTURES BEHIND THE SYSTEM
+     ========================================================================== -->
+<section class="section-block" style="background-color: #f8fafc; border-top: 1px solid #e2e8f0;">
+  <div class="page-content-wrapper">
+    <div class="section-header-center">
+      <span class="section-badge">Under The Hood</span>
+      <h2 class="section-heading-title">Data Structures Behind The System</h2>
+      <p class="section-subtext">Each fundamental computer science structure powers a critical reservation operation.</p>
+    </div>
+
+    <div class="ds-cards-grid">
+      <!-- Queue -->
+      <div class="ds-card-item">
+        <div>
+          <div class="ds-card-header">
+            <span class="ds-badge queue">QUEUE (FIFO)</span>
+            <span class="ds-complexity">O(1) Push/Pop</span>
+          </div>
+          <h3>Waitlist Queue</h3>
+          <p>When all coach seats are occupied, passengers join a First-In, First-Out Queue. When any confirmed booking is cancelled, the head passenger is dequeued and awarded the seat.</p>
+        </div>
+        <div class="ds-preview-box">
+          <code>queue.enqueue(passenger) → WL1<br>queue.dequeue() → Promoted to Seat</code>
+        </div>
+      </div>
+
+      <!-- Hash Map -->
+      <div class="ds-card-item">
+        <div>
+          <div class="ds-card-header">
+            <span class="ds-badge hash">HASH MAP</span>
+            <span class="ds-complexity">O(1) Avg Lookup</span>
+          </div>
+          <h3>PNR Lookup Dictionary</h3>
+          <p>Unique 10-character PNRs map directly to passenger records and ticket details, enabling instant retrieval without sequential database scanning.</p>
+        </div>
+        <div class="ds-preview-box">
+          <code>ticket_dict['RR982341'] → Confirmed<br>station_codes['MAS'] → Chennai</code>
+        </div>
+      </div>
+
+      <!-- Graph & BFS -->
+      <div class="ds-card-item">
+        <div>
+          <div class="ds-card-header">
+            <span class="ds-badge graph">GRAPH + BFS</span>
+            <span class="ds-complexity">O(V + E)</span>
+          </div>
+          <h3>Station Network Graph</h3>
+          <p>Stations are modeled as graph vertices and rail tracks as edges. Breadth-First Search (BFS) computes the shortest route connection between any two cities.</p>
+        </div>
+        <div class="ds-preview-box">
+          <code>graph.bfs("Chennai", "Madurai")<br>→ ['Chennai', 'Villupuram', 'Trichy', 'Madurai']</code>
+        </div>
+      </div>
+
+      <!-- Array / List -->
+      <div class="ds-card-item">
+        <div>
+          <div class="ds-card-header">
+            <span class="ds-badge array">ARRAY / LIST</span>
+            <span class="ds-complexity">O(B) Scan</span>
+          </div>
+          <h3>Coach Seat Allocation</h3>
+          <p>Coaches use a Python list of boolean flags where index represents the seat number. The system scans for the first available False slot to assign the seat.</p>
+        </div>
+        <div class="ds-preview-box">
+          <code>seats = [True, True, False, False, False]<br>next_seat = seats.index(False) + 1</code>
+        </div>
+      </div>
+
+      <!-- Stack -->
+      <div class="ds-card-item">
+        <div>
+          <div class="ds-card-header">
+            <span class="ds-badge stack">STACK (LIFO)</span>
+            <span class="ds-complexity">O(1) Push/Pop</span>
+          </div>
+          <h3>Recent Action History</h3>
+          <p>Administrative and booking actions are pushed onto a Last-In, First-Out Stack to render the latest activity feed in reverse chronological order.</p>
+        </div>
+        <div class="ds-preview-box">
+          <code>stack.push("Booked S1-3")<br>stack.items() → Latest at top</code>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recruitment Demo Call to Action -->
+    <div class="cta-banner">
+      <div class="cta-banner-text">
+        <h2>Experience the Algorithm Live</h2>
+        <p>Book 5 tickets to fill a coach, book the 6th to receive <strong>WL1</strong>, then cancel a seat to watch the automated FIFO promotion in action.</p>
+      </div>
+      <div class="cta-banner-buttons">
+        <a href="{{ url_for('book') }}" class="btn-cta-gold">
+          Start Interactive Booking ➔
+        </a>
+        <a href="{{ url_for('data_structures') }}" class="btn-cta-outline">
+          Explore Data Structures
+        </a>
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

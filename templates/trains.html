@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% block title %}Find Trains | Indian Railways Reservation{% endblock %}
+
+{% block content %}
+<!-- Page Hero Banner -->
+<section class="page-hero-banner">
+  <div class="page-hero-inner">
+    <span class="page-hero-badge">Train Schedule & Vacancy</span>
+    <h1 class="page-hero-title">Find Your Train</h1>
+    <p class="page-hero-desc">Search real-time timetable schedules, class availability, and instant fares across Indian Railway corridors.</p>
+  </div>
+</section>
+
+<div class="page-content-wrapper">
+
+  <!-- Search Filter Toolbar -->
+  <div class="filter-toolbar-card">
+    <form action="{{ url_for('trains') }}" method="get" class="train-search-form">
+      <div class="booking-form-grid" style="grid-template-columns: 2fr auto 2fr 1.6fr 1.6fr auto;">
+        
+        <!-- From -->
+        <div class="input-group">
+          <label class="input-label" for="sourceInput">From Station</label>
+          <input type="text" class="input-control" id="sourceInput" name="source" list="stations-list" placeholder="Origin" value="{{ source }}" autocomplete="off">
+        </div>
+
+        <!-- Swap -->
+        <button type="button" class="btn-swap-stations" id="swapStationsBtn" title="Swap stations">
+          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+        </button>
+
+        <!-- To -->
+        <div class="input-group">
+          <label class="input-label" for="destInput">To Station</label>
+          <input type="text" class="input-control" id="destInput" name="destination" list="stations-list" placeholder="Destination" value="{{ destination }}" autocomplete="off">
+        </div>
+
+        <!-- Date -->
+        <div class="input-group">
+          <label class="input-label" for="dateInput">Journey Date</label>
+          <input type="date" class="input-control" id="dateInput" name="journey_date" min="{{ today }}" value="{{ journey_date }}" required>
+        </div>
+
+        <!-- Class -->
+        <div class="input-group">
+          <label class="input-label" for="classInput">Class</label>
+          <select class="input-control" id="classInput" name="travel_class">
+            {% for tc in travel_classes %}
+              <option value="{{ tc.code }}" {% if travel_class == tc.code %}selected{% endif %}>{{ tc.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-search-main" style="height: 48px;">
+          Filter Trains
+        </button>
+
+      </div>
+    </form>
+  </div>
+
+  <!-- Results Count Header -->
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h2 style="font-family: var(--font-heading); font-size: 1.6rem; color: var(--ir-blue-deep);">
+        {{ trains|length }} Train{% if trains|length != 1 %}s{% endif %} Available
+      </h2>
+      <p style="font-size: 0.9rem; color: var(--text-muted);">
+        {% if source or destination %}
+          Showing routes matching <strong>{{ source or 'Any' }}</strong> ➔ <strong>{{ destination or 'Any' }}</strong> for <strong>{{ journey_date }}</strong>
+        {% else %}
+          Showing all available demo express and superfast trains for <strong>{{ journey_date }}</strong>
+        {% endif %}
+      </p>
+    </div>
+    <span class="disclaimer-badge">DYNAMIC FARES & SEAT ARRAY</span>
+  </div>
+
+  <!-- Trains Results List -->
+  {% if trains %}
+    <div class="trains-results-container">
+      {% for train in trains %}
+        <article class="train-result-card">
+          
+          <!-- Card Header -->
+          <div class="train-card-top">
+            <div class="train-title-block">
+              <span class="train-number-badge">{{ train.train_no }}</span>
+              <div>
+                <h3>{{ train.name }}</h3>
+                <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 500;">
+                  Runs Daily • {{ train.total_seats }} Coach Seats • {{ train.duration }}
+                </span>
+              </div>
+            </div>
+            <span class="train-type-pill">{{ train.train_type }}</span>
+          </div>
+
+          <!-- Journey Schedule Timeline -->
+          <div class="journey-timeline">
+            <div class="timeline-station">
+              <div class="timeline-time">{{ train.departure }}</div>
+              <div class="timeline-station-name">{{ train.source }}</div>
+              <div class="timeline-station-code">{{ train.source_code or 'STN' }}</div>
+            </div>
+
+            <div class="timeline-middle">
+              <span class="timeline-duration">{{ train.duration }}</span>
+              <div class="timeline-line-graphic">
+                <div class="timeline-dot"></div>
+                <div class="timeline-line-bar"></div>
+                <div class="timeline-dot"></div>
+              </div>
+              <span style="font-size: 0.72rem; color: var(--ir-blue-royal); font-weight: 700; margin-top: 0.2rem;">Direct Service</span>
+            </div>
+
+            <div class="timeline-station right">
+              <div class="timeline-time">{{ train.arrival }}</div>
+              <div class="timeline-station-name">{{ train.destination }}</div>
+              <div class="timeline-station-code">{{ train.destination_code or 'STN' }}</div>
+            </div>
+          </div>
+
+          <!-- Class Fares & Availability Row -->
+          <div class="train-classes-row">
+            <div class="class-chips-list">
+              <div class="class-chip {% if travel_class in ['All', 'SL'] %}active{% endif %}">
+                <span class="class-chip-name">SL</span>
+                <span class="class-chip-fare">₹{{ train.fare_base }}</span>
+              </div>
+              <div class="class-chip {% if travel_class == '3A' %}active{% endif %}">
+                <span class="class-chip-name">3A</span>
+                <span class="class-chip-fare">₹{{ (train.fare_base * 2.2)|round|int }}</span>
+              </div>
+              <div class="class-chip {% if travel_class == '2A' %}active{% endif %}">
+                <span class="class-chip-name">2A</span>
+                <span class="class-chip-fare">₹{{ (train.fare_base * 3.4)|round|int }}</span>
+              </div>
+              <div class="class-chip {% if travel_class == '1A' %}active{% endif %}">
+                <span class="class-chip-name">1A</span>
+                <span class="class-chip-fare">₹{{ (train.fare_base * 5.0)|round|int }}</span>
+              </div>
+            </div>
+
+            <div class="train-availability-block">
+              {% if train.available > 0 %}
+                <span class="seat-status-pill available">
+                  <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                  {{ train.available }} Seats Available
+                </span>
+              {% else %}
+                <span class="seat-status-pill waitlist">
+                  <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg>
+                  Waitlist Available (WL)
+                </span>
+              {% endif %}
+
+              <a href="{{ url_for('book', train_id=train.id, journey_date=journey_date, travel_class=travel_class if travel_class != 'All' else 'SL', quota=quota) }}" class="btn-book-action">
+                Book Ticket ➔
+              </a>
+            </div>
+          </div>
+
+        </article>
+      {% endfor %}
+    </div>
+
+  {% else %}
+    <!-- Empty State -->
+    <div style="background: var(--bg-surface); border-radius: var(--radius-lg); border: 1px solid var(--border-color); padding: 3.5rem 2rem; text-align: center;">
+      <div style="font-size: 3rem; margin-bottom: 1rem;">🚉</div>
+      <h3 style="font-family: var(--font-heading); font-size: 1.5rem; color: var(--ir-blue-deep); margin-bottom: 0.5rem;">
+        No Direct Trains Found For This Route
+      </h3>
+      <p style="color: var(--text-muted); max-width: 520px; margin: 0 auto 1.5rem;">
+        We could not find a direct train between <strong>{{ source or 'selected origin' }}</strong> and <strong>{{ destination or 'selected destination' }}</strong> in the demo timetable.
+      </p>
+
+      {% if suggested_path %}
+        <div style="background: var(--ir-blue-soft); border: 1px solid var(--ir-blue-light); border-radius: var(--radius-md); padding: 1.25rem; max-width: 600px; margin: 0 auto 1.5rem; text-align: left;">
+          <h4 style="font-size: 0.85rem; font-weight: 700; color: var(--ir-blue-royal); text-transform: uppercase; margin-bottom: 0.5rem;">
+            Connecting Route Computed by Graph BFS:
+          </h4>
+          <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            {% for st in suggested_path %}
+              <span style="font-weight: 700; background: var(--bg-surface); padding: 0.25rem 0.65rem; border-radius: 4px; border: 1px solid var(--border-color); color: var(--ir-blue-deep);">
+                {{ st }}
+              </span>
+              {% if not loop.last %}
+                <span style="color: var(--ir-blue-royal); font-weight: 800;">➔</span>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      <a href="{{ url_for('trains') }}" class="btn btn-primary">
+        Show All Available Trains
+      </a>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block title %}Ticket {{ ticket.pnr }} | Indian Railways ERS{% endblock %}
+
+{% block content %}
+<!-- Page Hero Banner -->
+<section class="page-hero-banner">
+  <div class="page-hero-inner">
+    <span class="page-hero-badge">Electronic Reservation Slip (ERS)</span>
+    <h1 class="page-hero-title">Passenger Ticket Confirmation</h1>
+    <p class="page-hero-desc">Your reservation has been recorded in the persistent SQLite database. Keep your unique 10-character PNR safe.</p>
+  </div>
+</section>
+
+<div class="page-content-wrapper">
+  <div class="ticket-wrapper">
+    <article class="ers-ticket-card">
+      
+      <!-- Top Branding Bar -->
+      <div class="ers-ticket-top">
+        <div class="ers-ticket-brand">
+          <h2>
+            <span style="color: var(--ir-gold);">IR</span> Indian Railways Reservation
+          </h2>
+          <span>Electronic Reservation Slip (ERS) • Academic Demo</span>
+        </div>
+        <div style="text-align: right;">
+          <span class="status-pill-badge status-{{ ticket.status|lower }}">
+            {% if ticket.status == 'CNF' %}
+              ✓ CONFIRMED (CNF)
+            {% elif ticket.status == 'WL' %}
+              ⏳ WAITLIST (WL {{ ticket.waitlist_position }})
+            {% else %}
+              ✕ CANCELLED
+            {% endif %}
+          </span>
+        </div>
+      </div>
+
+      <!-- PNR Highlight Bar -->
+      <div class="pnr-highlight-bar">
+        <div class="pnr-display-block">
+          <span>PNR Number</span>
+          <div class="pnr-number-large">{{ ticket.pnr }}</div>
+          <button type="button" class="btn-copy-pnr" onclick="copyPNR('{{ ticket.pnr }}', this)">
+            Copy PNR
+          </button>
+        </div>
+
+        <div style="font-size: 0.85rem; color: var(--text-muted); display: flex; align-items: center; gap: 1rem;">
+          <span>Class: <strong>{{ ticket.travel_class or 'SL' }}</strong></span>
+          <span>Quota: <strong>{{ ticket.quota or 'General' }}</strong></span>
+          <span>Date: <strong>{{ ticket.journey_date }}</strong></span>
+        </div>
+      </div>
+
+      <!-- Ticket Body Details -->
+      <div class="ers-ticket-body">
+        
+        <!-- Train Info Band -->
+        <div class="ers-train-row">
+          <div class="ers-info-item">
+            <span>Train Name & Number</span>
+            <strong>{{ ticket.train_no }} • {{ ticket.train_name }}</strong>
+          </div>
+          <div class="ers-info-item">
+            <span>Scheduled Departure</span>
+            <strong>{{ ticket.departure }}</strong>
+          </div>
+          <div class="ers-info-item">
+            <span>Scheduled Arrival</span>
+            <strong>{{ ticket.arrival }}</strong>
+          </div>
+        </div>
+
+        <!-- Route Segment -->
+        <div class="ers-journey-segment">
+          <div class="ers-endpoint">
+            <span>From Origin Station</span>
+            <h4>{{ ticket.source }} ({{ ticket.source_code or 'STN' }})</h4>
+            <strong>{{ ticket.departure }}</strong>
+          </div>
+
+          <div style="text-align: center; color: var(--ir-blue-royal); font-weight: 700; font-size: 0.85rem;">
+            <span>{{ ticket.duration }}</span>
+            <div style="width: 120px; height: 2px; background: #cbd5e1; margin: 0.3rem auto; position: relative;">
+              <div style="position: absolute; top: -3px; left: 50%; transform: translateX(-50%); width: 8px; height: 8px; border-radius: 50%; background: var(--ir-blue-royal);"></div>
+            </div>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">Direct Journey</span>
+          </div>
+
+          <div class="ers-endpoint" style="text-align: right;">
+            <span>To Destination Station</span>
+            <h4>{{ ticket.destination }} ({{ ticket.destination_code or 'STN' }})</h4>
+            <strong>{{ ticket.arrival }}</strong>
+          </div>
+        </div>
+
+        <!-- Passenger Table -->
+        <table class="ers-passenger-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Passenger Name</th>
+              <th>Age / Gender</th>
+              <th>Current Status</th>
+              <th>Coach / Berth</th>
+              <th>Total Fare</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td><strong>{{ ticket.passenger_name }}</strong></td>
+              <td>{{ ticket.age }} Yrs / {{ ticket.gender }}</td>
+              <td>
+                <span class="status-pill-badge status-{{ ticket.status|lower }}">
+                  {% if ticket.status == 'CNF' %}
+                    CNF (Confirmed)
+                  {% elif ticket.status == 'WL' %}
+                    WL {{ ticket.waitlist_position }}
+                  {% else %}
+                    Cancelled
+                  {% endif %}
+                </span>
+              </td>
+              <td>
+                {% if ticket.status == 'CNF' %}
+                  <strong style="color: var(--color-cnf);">Coach S1 / Seat {{ ticket.seat_no }}</strong>
+                  <div style="font-size: 0.72rem; color: var(--text-muted);">{{ ticket.berth_pref or 'Lower' }} Berth</div>
+                {% elif ticket.status == 'WL' %}
+                  <strong style="color: var(--color-wl);">WL {{ ticket.waitlist_position }} in Queue</strong>
+                  <div style="font-size: 0.72rem; color: var(--text-muted);">Awaiting seat cancellation</div>
+                {% else %}
+                  <span style="color: var(--color-can);">No Seat Assigned</span>
+                {% endif %}
+              </td>
+              <td>
+                <strong>₹{{ ticket.fare or 380 }}</strong>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Status Informational Note -->
+        {% if ticket.status == 'CNF' %}
+          <div style="background: var(--color-cnf-bg); border: 1px solid var(--color-cnf-border); color: #065f46; border-radius: var(--radius-md); padding: 1rem 1.25rem; font-size: 0.88rem; margin-bottom: 1.5rem;">
+            <strong>✓ Confirmed Booking:</strong> Seat <strong>{{ ticket.seat_no }}</strong> in Coach <strong>S1</strong> has been successfully allocated via the coach array. This is an academic demonstration ticket.
+          </div>
+        {% elif ticket.status == 'WL' %}
+          <div style="background: var(--color-wl-bg); border: 1px solid var(--color-wl-border); color: #92400e; border-radius: var(--radius-md); padding: 1rem 1.25rem; font-size: 0.88rem; margin-bottom: 1.5rem;">
+            <strong>⏳ Waitlist Position {{ ticket.waitlist_position }}:</strong> The 5 confirmed seats on this train are currently full. You are positioned in the First-In, First-Out (FIFO) queue. When any confirmed booking is cancelled, the first waitlisted passenger is promoted automatically!
+          </div>
+        {% else %}
+          <div style="background: var(--color-can-bg); border: 1px solid var(--color-can-border); color: #991b1b; border-radius: var(--radius-md); padding: 1rem 1.25rem; font-size: 0.88rem; margin-bottom: 1.5rem;">
+            <strong>✕ Ticket Cancelled:</strong> This reservation was cancelled. The previously held seat was released and reassigned to the next waitlisted passenger.
+          </div>
+        {% endif %}
+
+        <!-- Actions Bar -->
+        <div class="ticket-actions-bar">
+          <a href="{{ url_for('pnr_status') }}" class="btn btn-secondary">
+            Check Another PNR
+          </a>
+          
+          {% if ticket.status != 'CANCELLED' %}
+            <a href="{{ url_for('cancel', pnr=ticket.pnr) }}" class="btn btn-danger">
+              Cancel Ticket
+            </a>
+          {% endif %}
+
+          <button type="button" class="btn btn-primary" onclick="window.print()">
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            Print Slip
+          </button>
+        </div>
+
+      </div>
+    </article>
+  </div>
+</div>
+{% endblock %}
